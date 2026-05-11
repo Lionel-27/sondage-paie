@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sondage — Gestionnaires de paie & cabinets comptables</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1A1A2E;
+    --ink-light: #4A4A6A;
+    --accent: #2D6A4F;
+    --accent-light: #E8F5F0;
+    --accent-mid: #40916C;
+    --border: #E2E8F0;
+    --bg: #FAFBFC;
+    --white: #FFFFFF;
+    --error: #E53E3E;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: var(--ink);
+    padding: 60px 24px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45,106,79,0.3) 0%, transparent 70%);
+  }
+
+  .hero-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.5px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: #74C69D;
+  }
+
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .meta-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #74C69D;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    background: rgba(255,255,255,0.08);
+    height: 3px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #40916C, #74C69D);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* ── FORM ── */
+  .form-wrapper {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    color: var(--ink);
+  }
+
+  /* ── QUESTION ── */
+  .question {
+    margin-bottom: 28px;
+  }
+
+  .question label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .question label .required {
+    color: var(--accent-mid);
+    margin-left: 2px;
+  }
+
+  .question label .optional {
+    font-weight: 400;
+    color: var(--ink-light);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  /* ── INPUTS ── */
+  input[type="text"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--accent-mid);
+    box-shadow: 0 0 0 3px rgba(64,145,108,0.1);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+  }
+
+  /* ── RADIO & CHECKBOX ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .options.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 500px) {
+    .options.grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--white);
+    font-size: 14px;
+    color: var(--ink-light);
+    user-select: none;
+  }
+
+  .option-item:hover {
+    border-color: var(--accent-mid);
+    background: var(--accent-light);
+    color: var(--ink);
+  }
+
+  .option-item input[type="radio"],
+  .option-item input[type="checkbox"] {
+    width: auto;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .option-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--ink);
+  }
+
+  /* ── SCALE ── */
+  .scale-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scale-options {
+    display: flex;
+    gap: 8px;
+  }
+
+  .scale-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-light);
+    background: var(--white);
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .scale-btn:hover { border-color: var(--accent-mid); color: var(--ink); }
+  .scale-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-light);
+    padding: 0 4px;
+  }
+
+  /* ── OTHER INPUT ── */
+  .other-input {
+    margin-top: 8px;
+    display: none;
+  }
+
+  .other-input.visible { display: block; }
+
+  /* ── SUBMIT ── */
+  .submit-zone {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .submit-zone p {
+    font-size: 14px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .btn-submit {
+    background: var(--accent);
+    color: white;
+    padding: 14px 40px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .btn-submit:hover { background: #1B4332; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── SUCCESS ── */
+  #success-message {
+    display: none;
+    max-width: 680px;
+    margin: 60px auto;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .success-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 32px;
+  }
+
+  .success-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .success-card h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .success-card p {
+    font-size: 15px;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <div class="meta-dot"></div>
+      Étude confidentielle · 2026
+    </div>
+    <h1>Votre quotidien en cabinet,<br><em>tel qu'il est vraiment</em></h1>
+    <p>Nous menons une étude sur les outils et process utilisés dans les cabinets de paie et comptables. Vos réponses nous aideront à concevoir un outil adapté à vos vrais besoins — pas à ce que les éditeurs imaginent.</p>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="meta-dot"></div> Anonyme</div>
+      <div class="meta-item"><div class="meta-dot"></div> 5 minutes</div>
+      <div class="meta-item"><div class="meta-dot"></div> 15 questions</div>
+    </div>
+  </div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progress"></div>
+</div>
+
+<!-- ── FORM ── -->
+<div class="form-wrapper" id="form-wrapper">
+<form id="survey-form" action="https://formspree.io/f/mnjwldgb" method="POST">
+
+  <!-- SECTION 1 — Profil -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2 class="section-title">Votre profil</h2>
+    </div>
+
+    <div class="question">
+      <label>Quel est votre poste ? <span class="required">*</span></label>
+      <div class="options">
+        <label class="option-item"><input type="radio" name="poste" value="Gestionnaire de paie" required> Gestionnaire de paie</label>
+        <label class="option-item"><input type="radio" name="poste" value="Responsable paie"> Responsable paie</label>
+        <label class="option-item"><input type="radio" name="poste" value="Comptable"> Comptable</label>
+        <label class="option-item"><input type="radio" name="poste" value="Directeur de cabinet"> Directeur de cabinet</label>
+        <label class="option-item" id="poste-autre-label">
+          <input type="radio" name="poste" value="Autre" id="poste-autre-radio"> Autre
+        </label>
+      </div>
+      <div class="other-input" id="poste-autre-input">
+        <input type="text" name="poste_autre" placeholder="Précisez votre poste...">
+      </div>
+    </div>
+
+    <div class="question">
+      <label>Taille de votre cabinet / entreprise ? <span class="required">*</span></label>
+      <div class="options grid-2">
+        <label class="option-item"><input type="radio" name="taille" value="Seul(e)" required> Je travaille seul(e)</label>
+        <label class="option-item"><input type="radio" name="taille" value="2 à 5 personnes"> 2 à 5 personnes</label>
+        <label class="option-item"><input type="radio" name="taille" value="6 à 20 personnes"> 6 à 20 personnes</label>
+        <label class="option-item"><input type="radio" name="taille" value="Plus de 20 personnes"> Plus de 20 personnes</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>Quel logiciel de paie utilisez-vous principalement ? <span class="required">*</span></label>
+      <div class="options grid-2">
+        <label class="option-item"><input type="radio" name="logiciel" value="Silae" required> Silae</label>
+        <label class="option-item"><input type="radio" name="logiciel" value="Sage Paie"> Sage Paie</label>
+        <label class="option-item"><input type="radio" name="logiciel" value="Cegid"> Cegid</label>
+        <label class="option-item"><input type="radio" name="logiciel" value="ADP"> ADP</label>
+        <label class="option-item">
+          <input type="radio" name="logiciel" value="Autre" id="logiciel-autre-radio"> Autre
+        </label>
+      </div>
+      <div class="other-input" id="logiciel-autre-input">
+        <input type="text" name="logiciel_autre" placeholder="Précisez votre logiciel...">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 — Quotidien -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2 class="section-title">Votre quotidien</h2>
+    </div>
+
+    <div class="question">
+      <label>Décrivez la tâche que vous avez faite la semaine dernière qui vous a pris le plus de temps sans vraiment apporter de valeur. <span class="required">*</span></label>
+      <textarea name="tache_chronophage" placeholder="Ex : relancer les mêmes clients encore et encore pour avoir leurs variables..." required></textarea>
+    </div>
+
+    <div class="question">
+      <label>Si vous pouviez supprimer ou automatiser UNE seule tâche de votre journée, laquelle serait-ce ? <span class="required">*</span></label>
+      <textarea name="tache_a_supprimer" placeholder="Soyez aussi précis(e) que possible..." required></textarea>
+    </div>
+
+    <div class="question">
+      <label>Quelles sont vos principales sources de perte de temps ? <span class="optional">(3 réponses max)</span></label>
+      <div class="options">
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Relancer les clients pour les variables de paie"> Relancer les clients pour les variables de paie manquantes</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Répondre aux mêmes questions des salariés"> Répondre aux mêmes questions des salariés</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Gérer les emails entrants"> Gérer les emails entrants (trier, prioriser, répondre)</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Saisir manuellement dans plusieurs outils"> Saisir manuellement des données dans plusieurs outils</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Produire des rapports récurrents"> Produire des rapports et tableaux de bord récurrents</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Chercher des informations dans des documents"> Chercher des informations dans des documents épars</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Gérer les erreurs DSN"> Gérer les erreurs et corrections de DSN</label>
+        <label class="option-item"><input type="checkbox" name="pertes_temps" value="Autre"> Autre</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>À quel point la gestion des emails vous prend-elle du temps ? <span class="required">*</span></label>
+      <div class="scale-wrapper">
+        <div class="scale-options" id="scale-emails">
+          <button type="button" class="scale-btn" data-scale="emails" data-value="1">1</button>
+          <button type="button" class="scale-btn" data-scale="emails" data-value="2">2</button>
+          <button type="button" class="scale-btn" data-scale="emails" data-value="3">3</button>
+          <button type="button" class="scale-btn" data-scale="emails" data-value="4">4</button>
+          <button type="button" class="scale-btn" data-scale="emails" data-value="5">5</button>
+        </div>
+        <div class="scale-labels">
+          <span>Pas du tout</span>
+          <span>Problème majeur</span>
+        </div>
+      </div>
+      <input type="hidden" name="scale_emails" id="scale-emails-value" required>
+    </div>
+
+    <div class="question">
+      <label>À quel point relancer vos clients pour les variables de paie est-il stressant ? <span class="required">*</span></label>
+      <div class="scale-wrapper">
+        <div class="scale-options" id="scale-relances">
+          <button type="button" class="scale-btn" data-scale="relances" data-value="1">1</button>
+          <button type="button" class="scale-btn" data-scale="relances" data-value="2">2</button>
+          <button type="button" class="scale-btn" data-scale="relances" data-value="3">3</button>
+          <button type="button" class="scale-btn" data-scale="relances" data-value="4">4</button>
+          <button type="button" class="scale-btn" data-scale="relances" data-value="5">5</button>
+        </div>
+        <div class="scale-labels">
+          <span>Pas du tout</span>
+          <span>Très stressant</span>
+        </div>
+      </div>
+      <input type="hidden" name="scale_relances" id="scale-relances-value" required>
+    </div>
+  </div>
+
+  <!-- SECTION 3 — Outils -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2 class="section-title">Vos outils actuels</h2>
+    </div>
+
+    <div class="question">
+      <label>Quels outils utilisez-vous au quotidien en dehors de votre logiciel de paie ?</label>
+      <div class="options grid-2">
+        <label class="option-item"><input type="checkbox" name="outils" value="Outlook/Gmail"> Outlook / Gmail</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="Excel"> Excel</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="Word"> Word</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="Teams/Slack"> Teams / Slack</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="GED"> Outil GED</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="CRM"> CRM</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="ChatGPT/IA"> ChatGPT / IA</label>
+        <label class="option-item"><input type="checkbox" name="outils" value="Autre"> Autre</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>Y a-t-il un outil que vous utilisez et que vous adorez ? Pourquoi ? <span class="optional">(optionnel)</span></label>
+      <textarea name="outil_adore" placeholder="Outil et raison..."></textarea>
+    </div>
+
+    <div class="question">
+      <label>Y a-t-il un outil que vous utilisez et que vous détestez ? Pourquoi ? <span class="optional">(optionnel)</span></label>
+      <textarea name="outil_deteste" placeholder="Outil et raison..."></textarea>
+    </div>
+  </div>
+
+  <!-- SECTION 4 — Appétit pour une solution -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2 class="section-title">Votre appétit pour une solution</h2>
+    </div>
+
+    <div class="question">
+      <label>Si un outil automatisait vos relances clients pour les variables de paie, vous l'utiliseriez ? <span class="required">*</span></label>
+      <div class="options">
+        <label class="option-item"><input type="radio" name="utilisation_relances" value="Oui sans hésiter" required> Oui, sans hésiter</label>
+        <label class="option-item"><input type="radio" name="utilisation_relances" value="Oui si prix raisonnable"> Oui, si le prix est raisonnable</label>
+        <label class="option-item"><input type="radio" name="utilisation_relances" value="Peut-être à tester"> Peut-être, j'aurais besoin de le tester</label>
+        <label class="option-item"><input type="radio" name="utilisation_relances" value="Non gestion manuelle"> Non, je préfère gérer ça manuellement</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>Quel format d'outil vous conviendrait le mieux ? <span class="required">*</span></label>
+      <div class="options">
+        <label class="option-item"><input type="radio" name="format_outil" value="Extension logiciel paie" required> Une extension dans mon logiciel de paie existant</label>
+        <label class="option-item"><input type="radio" name="format_outil" value="Application web"> Une application web séparée</label>
+        <label class="option-item"><input type="radio" name="format_outil" value="Logiciel PC"> Un logiciel installé sur mon PC</label>
+        <label class="option-item"><input type="radio" name="format_outil" value="Peu importe"> Peu importe si ça résout mon problème</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label>Si cet outil vous faisait gagner 1h par jour, combien seriez-vous prêt(e) à payer par mois ? <span class="required">*</span></label>
+      <div class="options grid-2">
+        <label class="option-item"><input type="radio" name="prix" value="Gratuit uniquement" required> Je ne paierais pas</label>
+        <label class="option-item"><input type="radio" name="prix" value="Moins de 10€/mois"> Moins de 10€/mois</label>
+        <label class="option-item"><input type="radio" name="prix" value="10 à 30€/mois"> 10 à 30€/mois</label>
+        <label class="option-item"><input type="radio" name="prix" value="30 à 60€/mois"> 30 à 60€/mois</label>
+        <label class="option-item"><input type="radio" name="prix" value="Plus de 60€/mois"> Plus de 60€/mois</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 — Contact optionnel -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2 class="section-title">Pour aller plus loin <span style="font-family:'DM Sans';font-size:14px;color:var(--ink-light);font-weight:400;">(optionnel)</span></h2>
+    </div>
+
+    <div class="question">
+      <label>Accepteriez-vous un entretien de 20 minutes pour approfondir le sujet ?</label>
+      <div class="options">
+        <label class="option-item" id="entretien-oui-label">
+          <input type="radio" name="entretien" value="Oui" id="entretien-oui"> Oui, volontiers
+        </label>
+        <label class="option-item">
+          <input type="radio" name="entretien" value="Non"> Non merci
+        </label>
+      </div>
+      <div class="other-input" id="entretien-email-input">
+        <input type="email" name="contact_email" placeholder="votre@email.com">
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-zone">
+    <p>Vos réponses sont anonymes et utilisées uniquement dans le cadre de cette étude.<br>Merci pour votre temps et votre contribution.</p>
+    <button type="submit" class="btn-submit" id="btn-submit">
+      Envoyer mes réponses →
+    </button>
+  </div>
+
+</form>
+</div>
+
+<!-- SUCCESS -->
+<div id="success-message">
+  <div class="success-card">
+    <div class="success-icon">✅</div>
+    <h2>Merci pour votre réponse !</h2>
+    <p>Vos réponses ont bien été enregistrées.<br>Elles nous aideront à construire un outil vraiment utile pour votre quotidien.</p>
+    <br>
+    <p style="font-size:13px; color:#aaa;">Si vous avez laissé vos coordonnées, nous vous recontacterons prochainement.</p>
+  </div>
+</div>
+
+<script>
+  // ── Gestion des "Autre" ──
+  document.getElementById('poste-autre-radio').addEventListener('change', function() {
+    document.getElementById('poste-autre-input').classList.toggle('visible', this.checked);
+  });
+
+  document.getElementById('logiciel-autre-radio').addEventListener('change', function() {
+    document.getElementById('logiciel-autre-input').classList.toggle('visible', this.checked);
+  });
+
+  document.getElementById('entretien-oui').addEventListener('change', function() {
+    document.getElementById('entretien-email-input').classList.toggle('visible', this.checked);
+  });
+
+  // Cacher email si on choisit Non
+  document.querySelectorAll('input[name="entretien"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      document.getElementById('entretien-email-input').classList.toggle('visible', this.value === 'Oui');
+    });
+  });
+
+  // ── Scales ──
+  document.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const scale = this.dataset.scale;
+      const value = this.dataset.value;
+
+      document.querySelectorAll(`.scale-btn[data-scale="${scale}"]`).forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById(`scale-${scale}-value`).value = value;
+      updateProgress();
+    });
+  });
+
+  // ── Option item highlight ──
+  document.querySelectorAll('.option-item input').forEach(input => {
+    input.addEventListener('change', function() {
+      if (this.type === 'radio') {
+        const name = this.name;
+        document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+          r.closest('.option-item').classList.remove('selected');
+        });
+      }
+      if (this.checked) {
+        this.closest('.option-item').classList.add('selected');
+      } else {
+        this.closest('.option-item').classList.remove('selected');
+      }
+      updateProgress();
+    });
+  });
+
+  // ── Progress ──
+  function updateProgress() {
+    const required = document.querySelectorAll('[required]');
+    let filled = 0;
+    required.forEach(field => {
+      if (field.type === 'radio') {
+        if (document.querySelector(`input[name="${field.name}"]:checked`)) filled++;
+      } else if (field.value.trim() !== '') {
+        filled++;
+      }
+    });
+    const uniqueRequired = new Set([...required].map(f => f.name || f.id)).size;
+    const pct = Math.min(100, Math.round((filled / uniqueRequired) * 100));
+    document.getElementById('progress').style.width = pct + '%';
+  }
+
+  document.querySelectorAll('textarea, input[type="text"], input[type="email"]').forEach(el => {
+    el.addEventListener('input', updateProgress);
+  });
+
+  // ── Submit ──
+  const form = document.getElementById('survey-form');
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.textContent = 'Envoi en cours...';
+
+    const data = new FormData(form);
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        document.getElementById('form-wrapper').style.display = 'none';
+        document.getElementById('success-message').style.display = 'block';
+        document.getElementById('progress').style.width = '100%';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Envoyer mes réponses →';
+        alert('Une erreur est survenue. Veuillez réessayer.');
+      }
+    } catch(err) {
+      btn.disabled = false;
+      btn.textContent = 'Envoyer mes réponses →';
+      alert('Impossible d\'envoyer le formulaire. Vérifiez votre connexion.');
+    }
+  });
+</script>
+
+</body>
+</html>
